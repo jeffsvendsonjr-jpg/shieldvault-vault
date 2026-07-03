@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShieldVault — Catches secrets and regret before they leave your browser</title>
+  <meta name="description" content="ShieldVault is a Chrome extension that blocks API keys, passwords, and private data from being pasted into AI chats — and gives you a beat before you post something you'll regret. 100% local. Your content is never stored or sent.">
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #131722;
+      --text: #e6e8ee;
+      --muted: #8a8f9c;
+      --accent: #4c6fff;
+      --accent-soft: #8ea2ff;
+      --gold: #f4b740;
+      --good: #34d399;
+      --border: #1f2433;
+      --glass-bg: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+      --glass-border: 1px solid rgba(255,255,255,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      background: radial-gradient(120% 80% at 50% -10%, #1b2140 0%, #0b0d12 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    .glass {
+      background: var(--glass-bg);
+      border: var(--glass-border);
+      border-radius: 16px;
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      .glass { background: var(--panel); border: 1px solid var(--border); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    }
+
+    /* nav */
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .logo .mark { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #4c6fff, #3350cc); display: grid; place-items: center; font-size: 16px; }
+    nav .links { display: flex; gap: 22px; align-items: center; font-size: 14px; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--text); }
+    .btn {
+      display: inline-block; text-decoration: none; font-weight: 700; border-radius: 10px;
+      padding: 12px 22px; font-size: 15px; cursor: pointer; border: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #5d7aff; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-gold:hover { background: #ffc95e; }
+
+    /* hero */
+    .hero { text-align: center; padding: 72px 0 56px; }
+    .kicker {
+      display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+      color: var(--accent-soft); background: rgba(76,111,255,0.14);
+      border: 1px solid rgba(76,111,255,0.3); padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; }
+    .hero p.sub { font-size: 19px; color: var(--muted); max-width: 640px; margin: 18px auto 30px; }
+    .hero .ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .hero .trust { margin-top: 18px; font-size: 13px; color: var(--good); }
+
+    /* two tricks */
+    .tricks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 30px 0 10px; }
+    @media (max-width: 760px) { .tricks { grid-template-columns: 1fr; } }
+    .trick { padding: 28px; }
+    .trick .tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-bottom: 10px; }
+    .trick.secret .tag { color: var(--accent-soft); }
+    .trick.regret .tag { color: #c4a2ff; }
+    .trick h2 { font-size: 22px; margin-bottom: 10px; }
+    .trick p { color: var(--muted); font-size: 15px; }
+    .trick ul { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .trick li { margin: 6px 0; }
+
+    /* how it works */
+    section { padding: 56px 0; }
+    .section-kicker { text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .1em; color: var(--accent-soft); margin-bottom: 8px; }
+    h3.section-title { text-align: center; font-size: 30px; font-weight: 800; margin-bottom: 34px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+    .step { padding: 24px; }
+    .step .num { width: 30px; height: 30px; border-radius: 50%; background: rgba(76,111,255,0.18); border: 1px solid rgba(76,111,255,0.4); color: var(--accent-soft); display: grid; place-items: center; font-weight: 700; font-size: 14px; margin-bottom: 12px; }
+    .step h4 { font-size: 16px; margin-bottom: 6px; }
+    .step p { color: var(--muted); font-size: 14px; }
+
+    /* privacy strip */
+    .privacy { padding: 34px; text-align: center; }
+    .privacy h3 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .privacy p { color: var(--muted); max-width: 680px; margin: 0 auto 20px; }
+    .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .badge {
+      font-size: 12px; font-weight: 600; color: var(--good);
+      background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3);
+      border-radius: 999px; padding: 7px 14px;
+    }
+
+    /* coverage */
+    .coverage p.blurb { text-align: center; color: var(--muted); max-width: 700px; margin: -22px auto 26px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .chip { font-size: 12px; color: var(--text); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; padding: 6px 13px; }
+    .chip.more { color: var(--accent-soft); border-color: rgba(76,111,255,0.4); }
+
+    /* pricing */
+    .plans { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; align-items: stretch; }
+    @media (max-width: 860px) { .plans { grid-template-columns: 1fr; } }
+    .plan { padding: 28px; display: flex; flex-direction: column; }
+    .plan h4 { font-size: 17px; margin-bottom: 4px; }
+    .plan .price { font-size: 34px; font-weight: 800; margin: 10px 0 2px; }
+    .plan .per { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .plan ul { list-style: none; padding: 0; margin: 0 0 22px; flex: 1; }
+    .plan li { font-size: 14px; color: var(--muted); padding: 5px 0 5px 24px; position: relative; }
+    .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+    .plan .btn { text-align: center; }
+    .plan.featured { border: 1px solid rgba(244,183,64,0.45); position: relative; }
+    .plan.featured .flag {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: #000; font-size: 11px; font-weight: 800;
+      border-radius: 999px; padding: 3px 12px; letter-spacing: .04em;
+    }
+    .plan .note { font-size: 12px; color: var(--gold); text-align: center; margin-top: 10px; opacity: .85; }
+    .license-note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
+    .license-note a { color: var(--accent-soft); }
+
+    /* faq */
+    .faq details { padding: 18px 22px; margin-bottom: 10px; }
+    .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    .faq details p { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+    footer { border-top: 1px solid var(--border); padding: 30px 0 40px; margin-top: 30px; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+    footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+    footer a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="logo"><span class="mark">&#128737;</span> ShieldVault</div>
+      <div class="links">
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#pricing">Pricing</a>
+        <a class="btn btn-primary" href="#pricing" id="cta-nav">Add to Chrome — Free</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <span class="kicker">CHROME EXTENSION &middot; 100% LOCAL</span>
+      <h1>Catches secrets and regret<br>before they leave your browser.</h1>
+      <p class="sub">ShieldVault blocks API keys, passwords, and private data from slipping into AI chats — and gives you a calm beat before you post something you can't take back. Everything runs on your machine. Your content is never stored or sent anywhere.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#pricing" id="cta-hero">Add to Chrome — Free</a>
+        <a class="btn btn-ghost" href="#how">See it in action</a>
+      </div>
+      <p class="trust">Detection without possession — your content never leaves the page.</p>
+    </header>
+
+    <div class="tricks">
+      <div class="trick secret glass">
+        <div class="tag">TRICK ONE &middot; SECRET GUARD</div>
+        <h2>The paste that never happened.</h2>
+        <p>You paste a deploy script into ChatGPT at 11pm. ShieldVault spots the API key inside it, redacts just the secret, and tells you what it caught — before anything is submitted.</p>
+        <ul>
+          <li>70+ validated detectors: OpenAI, Anthropic, AWS, GitHub, Stripe, database URLs, private keys, and more</li>
+          <li>Checksum-verified cards and IBANs — no crying wolf at random numbers</li>
+          <li>Surgical redaction: only the secret is removed, your text survives</li>
+          <li>Undo/allow-once escape hatch — you stay in control</li>
+        </ul>
+      </div>
+      <div class="trick regret glass">
+        <div class="tag">TRICK TWO &middot; REGRET CHECK</div>
+        <h2>A beat before you post in anger.</h2>
+        <p>The optional Reputation Guard notices heated, hostile, or late-night posts before they go public — names what it noticed, suggests a calmer rewrite, and starts a short breath timer.</p>
+        <ul>
+          <li>Local tone check: shouting, insults, threats, passive-aggression</li>
+          <li>Deterministic rewrite suggestions — generated on-device, never sent anywhere</li>
+          <li>Context-aware cooldown: the hotter the message, the longer the pause</li>
+          <li>One click turns it off — it's your voice, we just add a beat</li>
+        </ul>
+      </div>
+    </div>
+
+    <section id="how">
+      <div class="section-kicker">HOW IT WORKS</div>
+      <h3 class="section-title">Three steps. Zero servers.</h3>
+      <div class="steps">
+        <div class="step glass">
+          <div class="num">1</div>
+          <h4>You type or paste</h4>
+          <p>ShieldVault watches input events on AI chats and social sites — locally, inside your browser tab.</p>
+        </div>
+        <div class="step glass">
+          <div class="num">2</div>
+          <h4>It checks on-device</h4>
+          <p>Pattern and checksum detectors run in the page. No content is transmitted, logged, or stored — ever.</p>
+        </div>
+        <div class="step glass">
+          <div class="num">3</div>
+          <h4>You stay in control</h4>
+          <p>Secrets get redacted with an undo window. Heated posts get a breath timer. You always have the final say.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="privacy glass">
+        <h3>The privacy promise is the product.</h3>
+        <p>ShieldVault is built so it <em>can't</em> betray you: there is no server-side inspection, no account, no telemetry, and no analytics. Your activity history is metadata only — what category was caught, where, and when. Never the content itself.</p>
+        <div class="badges">
+          <span class="badge">100% local detection</span>
+          <span class="badge">No account required</span>
+          <span class="badge">No telemetry or analytics</span>
+          <span class="badge">Secret contents never stored</span>
+          <span class="badge">Two permissions only</span>
+        </div>
+        <p style="margin-top:18px;margin-bottom:0"><a href="https://github.com/jeffsvendsonjr-jpg/shieldvault" style="color:#8ea2ff;font-weight:600;text-decoration:underline;text-underline-offset:3px">Source available &mdash; read every line on GitHub &rarr;</a></p>
+      </div>
+    </section>
+
+    <section class="coverage">
+      <div class="section-kicker">COVERAGE</div>
+      <h3 class="section-title">70+ detectors, tuned against false alarms.</h3>
+      <p class="blurb">Every pattern is validated before it blocks — Luhn checksums for cards, mod-97 for IBANs, context labels for generic keys. Public-by-design identifiers are deliberately ignored, so ShieldVault stays quiet until it matters.</p>
+      <div class="chips">
+        <span class="chip">OpenAI</span><span class="chip">Anthropic</span><span class="chip">AWS</span>
+        <span class="chip">GitHub</span><span class="chip">GitLab</span><span class="chip">Stripe</span>
+        <span class="chip">Google</span><span class="chip">Slack</span><span class="chip">Discord</span>
+        <span class="chip">Hugging Face</span><span class="chip">Telegram</span><span class="chip">DigitalOcean</span>
+        <span class="chip">HashiCorp Vault</span><span class="chip">Tailscale</span><span class="chip">Databricks</span>
+        <span class="chip">Database URLs</span><span class="chip">SSH / PGP keys</span><span class="chip">JWTs</span>
+        <span class="chip">Credit cards</span><span class="chip">IBANs</span><span class="chip">SSNs</span>
+        <span class="chip">Crypto wallet keys</span><span class="chip more">+ dozens more</span>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="section-kicker">PRICING</div>
+      <h3 class="section-title">Free where it counts. Pro where it delights.</h3>
+      <div class="plans">
+        <div class="plan glass">
+          <h4>Free</h4>
+          <div class="price">$0</div>
+          <div class="per">forever</div>
+          <ul>
+            <li>All 70+ secret &amp; PII detectors</li>
+            <li>Surgical redaction with undo</li>
+            <li>Soft review for emails &amp; phone numbers</li>
+            <li>Local activity history (metadata only)</li>
+            <li>Per-site pause</li>
+          </ul>
+          <a class="btn btn-ghost" href="#" id="cta-free">Add to Chrome</a>
+        </div>
+        <div class="plan glass">
+          <h4>Pro Monthly</h4>
+          <div class="price">$4.99</div>
+          <div class="per">per month &middot; cancel anytime</div>
+          <ul>
+            <li>Everything in Free</li>
+            <li>Regret Check — rage, threats, late-night guard</li>
+            <li>Local rewrite suggestions on flagged posts</li>
+            <li>Context-aware breath-timer cooldown</li>
+            <li>Optional sound on block</li>
+          </ul>
+          <a class="btn btn-ghost" href="/api/checkout/quick?plan=monthly">Start monthly</a>
+          <div class="note">Upgrade to Lifetime anytime — $39 one-time payment</div>
+        </div>
+        <div class="plan glass featured">
+          <span class="flag">BEST VALUE</span>
+          <h4>Pro Lifetime</h4>
+          <div class="price">$39</div>
+          <div class="per">once &middot; yours forever</div>
+          <ul>
+            <li>Everything in Pro Monthly</li>
+            <li>Pay once, never again</li>
+            <li>Saves $20+ vs one year of monthly</li>
+            <li>License key works after reinstalls</li>
+          </ul>
+          <a class="btn btn-gold" href="/api/checkout/quick?plan=lifetime">Get Lifetime — $39</a>
+        </div>
+      </div>
+      <p class="license-note">Already purchased? Activate with your license key from the ShieldVault toolbar popup — no account needed.</p>
+    </section>
+
+    <section class="faq" id="faq">
+      <div class="section-kicker">FAQ</div>
+      <h3 class="section-title">Fair questions.</h3>
+      <details class="glass">
+        <summary>Does ShieldVault see or store what I type?</summary>
+        <p>No. Detection runs entirely inside your browser tab. When something is caught, only metadata is kept locally on your device — the category, site, and time. The content itself is never stored, transmitted, or logged, and there is no server that could receive it.</p>
+      </details>
+      <details class="glass">
+        <summary>What permissions does it need?</summary>
+        <p>Two: <strong>activeTab</strong> (to know which site you're on when you open the popup) and <strong>storage</strong> (to keep your settings and local activity history on your device). No broad host access, no tabs permission, no remote code.</p>
+      </details>
+      <details class="glass">
+        <summary>What if it flags something it shouldn't?</summary>
+        <p>Every block has an "allow once" escape hatch scoped to that exact content, and every soft-review category has a one-click "don't warn me again" toggle. Detectors are checksum-validated where possible, so ordinary numbers and words don't trip alarms.</p>
+      </details>
+      <details class="glass">
+        <summary>If I buy Monthly, can I switch to Lifetime?</summary>
+        <p>Yes — the upgrade is a $39 one-time payment, started with one click from the extension popup and linked to the same purchase email. Existing subscription billing is managed separately.</p>
+      </details>
+      <details class="glass">
+        <summary>What happens to my license if I reinstall?</summary>
+        <p>Your license key keeps working. Enter it in the popup ("I already have a license key") on any new install — no account, no login.</p>
+      </details>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>ShieldVault v1.7.5 — Detection without possession</span>
+      <span>
+        <a href="/privacy">Privacy Policy</a> &middot;
+        <a href="/terms">Terms</a> &middot;
+        <a href="https://github.com/jeffsvendsonjr-jpg/shieldvault">Source</a> &middot;
+        <a href="mailto:support@shieldvault.site">Support</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
