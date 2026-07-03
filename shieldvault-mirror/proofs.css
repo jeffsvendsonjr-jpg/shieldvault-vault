@@ -1,0 +1,584 @@
+
+:root {
+  --bg: #0b0d12;
+  --panel: #131722;
+  --text: #e6e8ee;
+  --muted: #8a8f9c;
+  --accent: #4c6fff;
+  --accent-hover: #5d7aff;
+  --pro-gold: #f4b740;
+  --pro-gold-dim: #c9982e;
+  --success: #34d399;
+  --border: #1f2433;
+  --error: #f87171;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  /* Dark base gradient gives the frosted panels something to refract. */
+  background: radial-gradient(130% 100% at 50% 0%, #191d30 0%, #0b0d12 62%);
+  color: var(--text);
+  width: 320px;
+}
+
+/* Frosted "liquid glass" panels — translucent over the body gradient with a
+   soft inner highlight. Falls back to solid below for reduced-transparency. */
+.notice,
+.pause-bar,
+.proof-item {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Accessibility fallback: solid panels for users who prefer reduced
+   transparency or higher contrast — no blur, opaque backgrounds. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body {
+    background: var(--bg);
+  }
+  .notice,
+  .pause-bar,
+  .proof-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+h1 {
+  font-size: 14px;
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.value-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.value-bar span {
+  flex: 1;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #9fb0ff;
+  background: rgba(76, 111, 255, 0.12);
+  border: 1px solid rgba(76, 111, 255, 0.28);
+  border-radius: 999px;
+  padding: 4px 2px;
+  white-space: nowrap;
+}
+
+.activity-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.summary-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.summary-item strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.summary-item span {
+  font-size: 9px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--text);
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+.notice {
+  font-size: 10px;
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.count {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: border-color 0.15s ease;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.clear-btn {
+  font-size: 11px;
+}
+
+.pause-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+.pause-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pause-bar.paused {
+  border-color: var(--pro-gold-dim);
+}
+
+.pause-bar.paused .pause-label {
+  color: var(--pro-gold);
+}
+
+.pause-btn {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 20px 10px;
+  color: var(--muted);
+}
+
+.empty-state .icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
+
+.empty-state p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+
+.empty-state .hint {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.proof-list {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.proof-item {
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.proof-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.proof-domain {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.proof-time {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.proof-outcome {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.proof-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.proof-meta span:not(:last-child)::after {
+  content: "·";
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+.proof-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tag {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.tag-detector {
+  background: rgba(76, 111, 255, 0.15);
+  color: var(--accent);
+}
+
+.tag-vector {
+  background: rgba(138, 143, 156, 0.15);
+  color: var(--muted);
+}
+
+.pro-section,
+.license-input-section {
+  margin-top: 16px;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(244, 183, 64, 0.08) 0%, rgba(244, 183, 64, 0.02) 100%);
+  border: 1px solid rgba(244, 183, 64, 0.2);
+  border-radius: 10px;
+}
+
+.pro-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pro-badge {
+  font-size: 9px;
+  font-weight: 700;
+  color: #000;
+  background: var(--pro-gold);
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.pro-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pro-features {
+  list-style: none;
+  margin: 0 0 12px 0;
+  padding: 0;
+}
+
+.pro-features li {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 3px 0;
+}
+
+.pro-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pro-btn {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pro-btn-monthly {
+  background: transparent;
+  border: 1px solid var(--pro-gold);
+  color: var(--pro-gold);
+}
+
+.pro-btn-monthly:hover {
+  background: rgba(244, 183, 64, 0.1);
+  border-color: var(--pro-gold);
+}
+
+/* Lifetime is the best-value plan — it gets the solid-gold hero treatment. */
+.pro-btn-lifetime {
+  background: var(--pro-gold);
+  border: 1px solid var(--pro-gold);
+  color: #000;
+}
+
+.pro-btn-lifetime:hover {
+  background: #ffc95e;
+  border-color: #ffc95e;
+}
+
+.pro-plan-labels {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pro-plan-labels span {
+  flex: 1;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.best-value-tag {
+  display: inline-block;
+  flex: none !important;
+  font-size: 8px;
+  font-weight: 700;
+  color: #000;
+  background: var(--pro-gold);
+  border-radius: 3px;
+  padding: 1px 4px;
+  vertical-align: 1px;
+}
+
+.pro-savings-note {
+  font-size: 10px;
+  color: var(--pro-gold);
+  text-align: center;
+  margin: 0 0 8px;
+  opacity: 0.85;
+}
+
+.pro-purchased-link {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 4px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pro-purchased-link:hover {
+  color: var(--text);
+  border: none;
+}
+
+.license-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.license-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-family: monospace;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.license-input:focus {
+  border-color: var(--pro-gold);
+}
+
+.license-input::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.license-error {
+  font-size: 10px;
+  color: var(--error);
+  margin: 0;
+  padding: 0;
+}
+
+.pro-active {
+  margin-top: 16px;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.08) 0%, rgba(52, 211, 153, 0.02) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.pro-active-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--success);
+  margin-bottom: 4px;
+}
+
+.pro-active p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 8px 0;
+}
+
+.pro-reset-link {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 9px;
+  padding: 2px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  opacity: 0.6;
+}
+
+.pro-reset-link:hover {
+  opacity: 1;
+  border: none;
+}
+
+footer {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+footer a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin: 0 4px;
+}
+
+footer a:hover {
+  color: var(--accent-hover);
+}
+
+footer > span {
+  display: block;
+  margin-top: 4px;
+}
+
+footer > span span {
+  display: inline;
+}
+
+.pro-plan-line {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 8px !important;
+}
+
+.pro-upgrade-lifetime {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--pro-gold);
+  border: 1px solid var(--pro-gold);
+  color: #000;
+}
+
+.pro-upgrade-lifetime:hover {
+  background: #ffc95e;
+  border-color: #ffc95e;
+}
+
+.proof-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.proof-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.proof-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.proof-list::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}

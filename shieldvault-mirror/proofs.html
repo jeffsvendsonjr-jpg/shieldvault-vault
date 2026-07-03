@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShieldVault — Protection Activity</title>
+  <link rel="stylesheet" href="proofs.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Protection Activity</h1>
+      <p class="subtitle">Local metadata for what ShieldVault protected</p>
+    </header>
+
+    <div class="value-bar" aria-label="ShieldVault protection model">
+      <span>Hard blocks secrets</span>
+      <span>Soft flags tone</span>
+      <span>100% local</span>
+    </div>
+
+    <div class="notice">
+      <strong>Local activity history:</strong> ShieldVault stores only protection metadata
+      on this device. Secret contents are never stored.
+    </div>
+
+    <div class="activity-summary" aria-label="Activity summary">
+      <div class="summary-item">
+        <strong id="summary-events">0</strong>
+        <span>activity events</span>
+      </div>
+      <div class="summary-item">
+        <strong id="summary-secrets">0</strong>
+        <span>secrets/code blocks protected</span>
+      </div>
+      <div class="summary-item">
+        <strong id="summary-messages">0</strong>
+        <span>messages cooled down</span>
+      </div>
+      <div class="summary-item">
+        <strong id="summary-paused">0</strong>
+        <span>sites paused by you</span>
+      </div>
+    </div>
+
+    <div class="pause-bar" id="pause-bar">
+      <span class="pause-label" id="pause-label">Protection active on this site</span>
+      <button class="pause-btn" id="pause-btn">Pause on this site</button>
+    </div>
+
+    <h2 class="section-title">Recent Activity</h2>
+
+    <div class="controls">
+      <span class="count">Newest first &middot; metadata only</span>
+      <button class="clear-btn" id="clear-btn">Clear History</button>
+    </div>
+
+    <div id="proof-container">
+      <div class="empty-state" id="empty-state">
+        <div class="icon">&#10003;</div>
+        <p>No activity recorded yet</p>
+        <p class="hint">When ShieldVault protects something, it will appear here</p>
+      </div>
+      <div class="proof-list" id="proof-list"></div>
+    </div>
+
+    <!-- Pro Section - Not activated -->
+    <div class="pro-section" id="pro-section">
+      <div class="pro-header">
+        <span class="pro-badge">PRO</span>
+        <span class="pro-title">Upgrade to ShieldVault Pro</span>
+      </div>
+      <ul class="pro-features">
+        <li>Behavioral detection — rage, threats, late-night guard</li>
+        <li>Local rephrasing suggestions on every flagged message</li>
+        <li>Context-aware severity + breath-timer cooldown</li>
+        <li>Optional sound on block + platform-aware styling</li>
+      </ul>
+      <div class="pro-plan-labels">
+        <span>Monthly</span>
+        <span>Lifetime <span class="best-value-tag">Best Value</span></span>
+      </div>
+      <div class="pro-buttons">
+        <button class="pro-btn pro-btn-monthly" id="btn-monthly">
+          $4.99/mo
+        </button>
+        <button class="pro-btn pro-btn-lifetime" id="btn-lifetime">
+          $39 once
+        </button>
+      </div>
+      <p class="pro-savings-note">Lifetime saves $20+ vs 1 year monthly</p>
+      <button class="pro-purchased-link" id="btn-already-purchased">
+        I already have a license key
+      </button>
+    </div>
+
+    <!-- License Key Input (hidden by default) -->
+    <div class="license-input-section" id="license-input-section" style="display: none;">
+      <div class="pro-header">
+        <span class="pro-badge">PRO</span>
+        <span class="pro-title">Enter Your License Key</span>
+      </div>
+      <div class="license-form">
+        <input type="text" id="license-key-input" placeholder="SV-XXXX-XXXX-XXXX-XXXX" class="license-input" />
+        <button class="pro-btn pro-btn-monthly" id="btn-activate" style="width: 100%;">Activate</button>
+        <p class="license-error" id="license-error" style="display: none;"></p>
+      </div>
+      <button class="pro-purchased-link" id="btn-cancel-activate">Cancel</button>
+    </div>
+
+    <!-- Pro Active State (hidden by default) -->
+    <div class="pro-active" id="pro-active" style="display: none;">
+      <div class="pro-active-badge">PRO</div>
+      <p>Thanks for supporting ShieldVault!</p>
+      <p class="pro-plan-line" id="pro-plan-line" style="display: none;"></p>
+      <button class="pro-upgrade-lifetime" id="btn-upgrade-lifetime" style="display: none;">
+        Upgrade to Lifetime &mdash; $39 one-time payment
+      </button>
+      <p class="pro-plan-line" id="pro-upgrade-note" style="display: none;">Existing subscription billing is managed separately.</p>
+      <button class="pro-reset-link" id="btn-reset-pro">Remove license from this browser</button>
+    </div>
+
+    <footer>
+      <a href="#" id="open-settings-link">Settings</a>
+      <a href="how-it-works.html" target="_blank" rel="noopener">How it works &rarr;</a>
+      <span>ShieldVault <span id="manifest-version"></span> &mdash; Detection without possession</span>
+    </footer>
+  </div>
+  <script src="proofs.js"></script>
+</body>
+</html>
